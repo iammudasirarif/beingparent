@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Parent-Cognition Quiz</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+        :root{--primary-color:#4a90e2;--secondary-color:#50e3c2;--accent-color:#f5a623;--light-color:#ffffff;--dark-color:#333333;--header-bg:#1e293b;--header-accent:#38bdf8;--background-start:#6dd5ed;--background-end:#2193b0;--shadow-color:rgba(0,0,0,0.15);}
+        *{margin:0;padding:0;box-sizing:border-box;}
+        body{font-family:'Poppins',sans-serif;background:linear-gradient(135deg,var(--background-start),var(--background-end));color:var(--dark-color);display:flex;flex-direction:column;align-items:center;min-height:100vh;padding:0 20px 20px 20px;}
+        .developer-header{width:100%;background-color:var(--header-bg);color:#e2e8f0;text-align:center;padding:1.5rem 1rem;border-bottom:4px solid var(--header-accent);box-shadow:0 4px 15px rgba(0,0,0,0.2);margin-bottom:2rem;}
+        .developer-header h1{margin:0;font-size:2.2rem;font-weight:700;letter-spacing:1.5px;}
+        .developer-header p{margin:0.25rem 0 0;font-size:1rem;font-weight:300;color:#94a3b8;text-transform:uppercase;letter-spacing:1px;}
+        .quiz-container{background:var(--light-color);border-radius:20px;box-shadow:0 10px 30px var(--shadow-color);overflow:hidden;width:100%;max-width:800px;display:flex;flex-direction:column;animation:fadeIn 0.8s ease-in-out;}
+        @keyframes fadeIn{from{opacity:0;transform:scale(0.95);}to{opacity:1;transform:scale(1);}}
+        .quiz-header-inner{background-color:var(--primary-color);color:var(--light-color);padding:2rem;text-align:center;}
+        .quiz-header-inner h2{margin:0;font-weight:700;font-size:2.5rem;}
+        .quiz-header-inner p{font-weight:300;margin-top:0.5rem;}
+        .quiz-body{padding:2rem 3rem;}
+        #start-screen{text-align:center;}
+        #start-screen h3{font-size:2rem;margin-bottom:1rem;color:var(--primary-color);}
+        #start-screen .intro-text{font-size:1.1rem;line-height:1.6;margin-bottom:2rem;}
+        #question-container{margin-bottom:2rem;}
+        #question-text{font-size:1.5rem;font-weight:600;margin-bottom:2rem;text-align:center;line-height:1.4;}
+        #options-container{display:grid;gap:1rem;grid-template-columns:1fr;}
+        @media (min-width:768px){#options-container{grid-template-columns:1fr 1fr;}}
+        .option-btn{display:block;width:100%;background:#f0f4f8;border:2px solid #d9e2ec;border-radius:12px;padding:1rem;font-family:'Poppins',sans-serif;font-size:1rem;text-align:left;cursor:pointer;transition:all 0.3s ease;}
+        .option-btn:hover:not(:disabled){background:var(--secondary-color);color:var(--light-color);border-color:var(--secondary-color);transform:translateY(-3px);box-shadow:0 4px 15px rgba(80,227,194,0.4);}
+        .option-btn.selected{background-color:var(--primary-color);color:var(--light-color);border-color:var(--primary-color);}
+        .option-btn:disabled{cursor:not-allowed;opacity:0.7;}
+        #progress-container{width:100%;background-color:#e0e0e0;border-radius:10px;height:10px;overflow:hidden;margin-bottom:1rem;}
+        #progress-bar{height:100%;width:0%;background:linear-gradient(90deg,var(--secondary-color),var(--primary-color));transition:width 0.4s ease-in-out;}
+        #navigation{display:flex;justify-content:space-between;align-items:center;margin-top:2rem;}
+        #question-counter{font-weight:600;color:#777;}
+        .btn{background:var(--accent-color);color:var(--light-color);border:none;border-radius:10px;padding:0.8rem 2rem;font-size:1.1rem;font-weight:600;cursor:pointer;transition:all 0.3s ease;box-shadow:0 4px 15px rgba(245,166,35,0.3);}
+        .btn:hover:not(:disabled){background:#e1900f;transform:translateY(-3px);box-shadow:0 6px 20px rgba(245,166,35,0.5);}
+        .btn:disabled{background-color:#ccc;cursor:not-allowed;box-shadow:none;transform:none;}
+        #result-screen{text-align:center;}
+        #result-title{font-size:2.2rem;margin-bottom:0.5rem;color:var(--primary-color);}
+        #result-score{font-size:5rem;font-weight:700;background:-webkit-linear-gradient(45deg,var(--primary-color),var(--secondary-color));-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:1rem;}
+        #result-message{font-size:1.1rem;line-height:1.6;margin-bottom:2rem;}
+        .result-details{text-align:left;margin:1.5rem auto;padding:1.5rem;background-color:#f8f9fa;border-radius:10px;border-left:5px solid var(--primary-color);}
+        .result-details h4{font-size:1.2rem;color:var(--primary-color);margin-bottom:0.75rem;}
+        .result-details ul{list-style-type:'✓';padding-left:20px;margin-bottom:1rem;}
+        .result-details li{margin-bottom:0.5rem;padding-left:10px;}
+        #result-reflection{font-style:italic;color:#555;}
+        .hidden{display:none;}
+        @media (max-width:600px){.developer-header h1{font-size:1.8rem;}.developer-header p{font-size:0.8rem;}.quiz-header-inner h2{font-size:2rem;}.quiz-body{padding:1.5rem;}.result-details{padding:1rem;}}
+    </style>
+</head>
+<body>
+    <header class="developer-header">
+        <h1>Mudasir Arif</h1>
+        <p>Developer & Creator</p>
+    </header>
+
+    <div class="quiz-container">
+        <header class="quiz-header-inner">
+            <h2>The Parent-Cognition Quiz</h2>
+            <p>Explore mind-bending scenarios in psychology & neuroscience.</p>
+        </header>
+
+        <main class="quiz-body">
+            <div id="start-screen">
+                <h3>How attuned is your parenting intuition?</h3>
+                <p class="intro-text">This 10-question quiz presents tricky situations rooted in cognitive science. Your choices will reveal insights into your approach to raising resilient, thoughtful children.</p>
+                <button class="btn" id="start-btn">Begin The Journey</button>
+            </div>
+
+            <div id="quiz-screen" class="hidden">
+                <div id="question-container"><p id="question-text"></p></div>
+                <div id="options-container"></div>
+                <div id="navigation">
+                    <span id="question-counter"></span>
+                    <button class="btn" id="next-btn" disabled>Next</button>
+                </div>
+                <div id="progress-container"><div id="progress-bar"></div></div>
+            </div>
+
+            <div id="result-screen" class="hidden">
+                <h3 id="result-title"></h3>
+                <div id="result-score"></div>
+                <p id="result-message"></p>
+                <div class="result-details">
+                    <h4>Key Strengths:</h4>
+                    <ul id="result-strengths"></ul>
+                    <h4>Area for Reflection:</h4>
+                    <p id="result-reflection"></p>
+                </div>
+                <button class="btn" id="restart-btn">Try Again</button>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const quizData = [
+                { question: "A 5-year-old is offered one marshmallow now or two if they wait 15 minutes. They wait, but look distressed. What's the most constructive observation?", options: ["They have great self-control but find it very difficult.","They are good at following rules, even when they don't like it.","This is too stressful; the experiment itself is flawed for them.","They are likely to be successful in the future."], scores: [10, 5, 7, 2] },
+                { question: "Your child accidentally breaks a favorite toy and cries, 'I'm so clumsy!' What's your first response?", options: ["'It's okay, we can try to fix it. Accidents happen.'","'Let's talk about what happened. It's okay to feel sad and frustrated.'","'You need to be more careful with your things next time.'","'Don't worry, you're not clumsy at all! You're the best!'"], scores: [7, 10, 1, 4] },
+                { question: "A child is scared of monsters under the bed. 'Ironic Process Theory' suggests which parental strategy is LEAST effective?", options: ["Telling them 'Don't think about monsters! Think of something happy!'","Searching for monsters together with a flashlight.","Acknowledging their fear and offering to stay with them.","Giving the 'monster' a funny name and a silly backstory."], scores: [10, 5, 8, 7] },
+                { question: "Two siblings are arguing over a toy. What is your primary goal as a mediator?", options: ["To fairly determine who actually had it first.","To teach them how to share and take turns with a timer.","To help each child understand the other's feelings.","To stop the noise by taking the toy away from both."], scores: [3, 7, 10, 1] },
+                { question: "Your child aces a difficult math test. According to 'Growth Mindset' research, which praise is most beneficial?", options: ["'You're a natural! You're so smart at math.'","'Wow, all that effort and practice really paid off!'","'See? I told you you could do it. You should always be this focused.'","'That's a fantastic grade! Let's get ice cream.'"], scores: [1, 10, 4, 6] },
+                { question: "You hear a negative report about your child that confirms a private worry you've had. This is an example of:", options: ["Confirmation Bias.", "The Halo Effect.", "Fundamental Attribution Error.", "Objective Observation."], scores: [10, 3, 5, 1] },
+                { question: "A child is frustrated they can't finish a complex puzzle before bedtime. The 'Zeigarnik Effect' suggests they will likely:", options: ["Forget all about the puzzle by morning.","Have a lingering thought about the unfinished puzzle.","Feel relieved that they don't have to work on it anymore.","Dislike puzzles in the future due to this experience."], scores: [2, 10, 1, 4] },
+                { question: "You've had a stressful day. You walk in the door to a loud, chaotic scene. What is the most self-aware action?", options: ["Push your own feelings aside and engage immediately.","Tell them firmly that you are not in the mood for noise.","Say, 'I'm feeling very tired and need 5 minutes of quiet.'","Ignore them and go to your room to decompress."], scores: [4, 2, 10, 1] },
+                { question: "Your toddler is in the 'Why?' phase. Neuroscience suggests this is driven by:", options: ["A desire to annoy you and test limits.","A rapid process of building a mental model of the world.","A failure to understand your previous answer.","An attempt to delay doing something else, like going to bed."], scores: [1, 10, 4, 5] },
+                { question: "You see your 8-year-old climbing a tree that looks a little too high. What is the best 'scaffolding' approach?", options: ["Shouting 'Get down from there right now! It's dangerous!'","Spotting them from below and saying, 'Looks fun! Have three points of contact.'","Ignoring it to foster their independence.","Rushing over and helping them climb higher."], scores: [1, 10, 4, 2] }
+            ];
+
+            const startScreen = document.getElementById('start-screen'), quizScreen = document.getElementById('quiz-screen'), resultScreen = document.getElementById('result-screen');
+            const startBtn = document.getElementById('start-btn'), restartBtn = document.getElementById('restart-btn'), nextBtn = document.getElementById('next-btn');
+            const questionText = document.getElementById('question-text'), optionsContainer = document.getElementById('options-container');
+            const questionCounter = document.getElementById('question-counter'), progressBar = document.getElementById('progress-bar');
+            const resultTitle = document.getElementById('result-title'), resultScore = document.getElementById('result-score'), resultMessage = document.getElementById('result-message'), resultStrengths = document.getElementById('result-strengths'), resultReflection = document.getElementById('result-reflection');
+
+            let currentQuestionIndex, userScore, selectedScore;
+            const maxPossibleScore = quizData.reduce((total, q) => total + Math.max(...q.scores), 0);
+
+            function resetState() {
+                currentQuestionIndex = 0; userScore = 0; selectedScore = null;
+                progressBar.style.width = '0%'; nextBtn.textContent = 'Next';
+            }
+
+            function startQuiz() {
+                resetState();
+                startScreen.classList.add('hidden');
+                resultScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                displayQuestion();
+            }
+
+            function displayQuestion() {
+                selectedScore = null; nextBtn.disabled = true;
+                const currentQuestion = quizData[currentQuestionIndex];
+                questionText.textContent = currentQuestion.question;
+                optionsContainer.innerHTML = '';
+                currentQuestion.options.forEach((option, index) => {
+                    const button = document.createElement('button');
+                    button.textContent = option;
+                    button.classList.add('option-btn');
+                    button.addEventListener('click', () => selectOption(button, currentQuestion.scores[index]));
+                    optionsContainer.appendChild(button);
+                });
+                updateProgress();
+                if (currentQuestionIndex === quizData.length - 1) { nextBtn.textContent = 'Show Results'; }
+            }
+
+            function selectOption(button, score) {
+                Array.from(optionsContainer.children).forEach(btn => {
+                    btn.classList.remove('selected'); btn.disabled = true;
+                });
+                button.classList.add('selected');
+                selectedScore = score; nextBtn.disabled = false;
+            }
+
+            function handleNextQuestion() {
+                if (selectedScore !== null) { userScore += selectedScore; }
+
+                const isLastQuestion = currentQuestionIndex === quizData.length - 1;
+                
+                if (isLastQuestion) {
+                    showResults();
+                    return; // GUARANTEED EXIT: Stop execution here after calling results.
+                }
+                
+                currentQuestionIndex++;
+                displayQuestion();
+            }
+
+            function updateProgress() {
+                // This logic now correctly reflects questions ANSWERED.
+                const progressPercentage = (currentQuestionIndex / quizData.length) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+                questionCounter.textContent = `Question ${currentQuestionIndex + 1} / ${quizData.length}`;
+            }
+
+            function showResults() {
+                // First, visually complete the quiz progress.
+                progressBar.style.width = '100%';
+                questionCounter.textContent = `Quiz Complete!`;
+
+                // Then, swap screens.
+                quizScreen.classList.add('hidden');
+                resultScreen.classList.remove('hidden');
+
+                const percentage = Math.round((userScore / maxPossibleScore) * 100);
+                let title, message, strengths, reflection;
+
+                if (percentage >= 85) {
+                    title = "The Insightful Guide";
+                    message = "Your approach shows a deep understanding of child psychology and emotional intelligence. You create an environment where resilience, empathy, and a growth mindset can flourish.";
+                    strengths = ["Validating Emotions", "Promoting a Growth Mindset", "Strong Emotional Self-Regulation", "Balancing Autonomy & Safety"];
+                    reflection = "Continue to trust your excellent intuition. You are building a powerful foundation for your child's future.";
+                } else if (percentage >= 65) {
+                    title = "The Nurturing Supporter";
+                    message = "You have a strong, positive, and connected parenting style. Your choices consistently support your child's emotional needs and cognitive development, showing great natural empathy.";
+                    strengths = ["Empathy & Connection", "Effective Problem-Solving", "Praising Effort", "Good Communication"];
+                    reflection = "Consider exploring the 'why' behind challenging behaviors to further deepen your already strong connection.";
+                } else if (percentage >= 45) {
+                    title = "The Practical Protector";
+                    message = "Your approach is grounded and practical, blending traditional and modern techniques. You care deeply about raising a well-behaved and successful child.";
+                    strengths = ["Focus on Practical Skills", "Clear Rule-Setting", "Protective Instincts", "Encouraging Independence"];
+                    reflection = "A wonderful area for growth is focusing more on the emotions behind actions, both your child's and your own. This can strengthen your bond immensely.";
+                } else {
+                    title = "The Developing Leader";
+                    message = "Like all parents, you are on a complex journey of learning and growth. Your willingness to engage with these tricky questions shows a commendable desire to be the best parent you can be.";
+                    strengths = ["Desire to Learn & Improve", "Action-Oriented", "Valuing Respect", "Strong Sense of Responsibility"];
+                    reflection = "This is a great starting point to explore new strategies for communication and understanding cognitive science, which can unlock new levels of connection.";
+                }
+
+                resultTitle.textContent = title;
+                resultScore.textContent = `${percentage}%`;
+                resultMessage.textContent = message;
+                resultReflection.textContent = reflection;
+                resultStrengths.innerHTML = '';
+                strengths.forEach(item => {
+                    const li = document.createElement('li');
+                    li.textContent = item;
+                    resultStrengths.appendChild(li);
+                });
+            }
+
+            function restartQuiz() {
+                resultScreen.classList.add('hidden');
+                startScreen.classList.remove('hidden');
+            }
+
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', handleNextQuestion);
+            restartBtn.addEventListener('click', restartQuiz);
+        });
+    </script>
+</body>
+</html>
